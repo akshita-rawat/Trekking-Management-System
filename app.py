@@ -1,41 +1,132 @@
-from flask import Flask
+from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
 from config import Config
 from models import db, User
-from werkzeug.security import generate_password_hash
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 db.init_app(app)
 
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+
 with app.app_context():
     db.create_all()
 
-    admin = User.query.filter_by(
-        email="admin@trek.com"
-    ).first()
+    admin = User.query.filter_by(email="admin@trek.com").first()
 
     if not admin:
-        hashed_pw = generate_password_hash(
-            "admin123",
-            method="pbkdf2:sha256"
-        )
-
         admin = User(
             name="Admin",
             email="admin@trek.com",
-            password=hashed_pw,
+            password=generate_password_hash("admin123"),
             role="Admin"
         )
 
         db.session.add(admin)
         db.session.commit()
 
-        print("Admin user created successfully!")
 
 @app.route("/")
 def home():
-    return "Trekking Management Application Running"
+    return redirect(url_for("login"))
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        name = request.form["name"]
+        email = request.form["email"]
+        password = request.form["password"]
+        role = request.form["role"]
+
+        existing_user = User.query.filter_by(email=email).first()
+
+        if existing_user:
+            flash("Email already exists")
+            return redirect(url_for("register"))
+
+        new_user = User(
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
+            role=role
+        )
+
+        db.session.add(new_user)
+        db.session.commit()
+
+        flash("Registration Successful")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        email = request.form["email"]
+        password = request.form["password"]
+
+        user = User.query.filter_by(email=email).first()
+
+        if user and check_password_hash(
+            user.password,
+            password
+        ):
+            login_user(user)
+
+            if user.role == "Admin":
+                return redirect(url_for("admin_dashboard"))
+
+            elif user.role == "Staff":
+                return redirect(url_for("staff_dashboard"))
+
+            else:
+                return redirect(url_for("user_dashboard"))
+
+        flash("Invalid Credentials")
+
+    return render_template("login.html")
+
+
+@app.route("/admin")
+@login_required
+def admin_dashboard():
+    return render_template("admin_dashboard.html")
+
+
+@app.route("/staff")
+@login_required
+def staff_dashboard():
+    return render_template("staff_dashboard.html")
+
+
+@app.route("/user")
+@login_required
+def user_dashboard():
+    return render_template("user_dashboard.html")
+
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":

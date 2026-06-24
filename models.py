@@ -6,11 +6,32 @@ db = SQLAlchemy()
 
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(100), unique=True, nullable=False)
-    password = db.Column(db.String(255), nullable=False)
-    role = db.Column(db.String(20), nullable=False)
-    status = db.Column(db.String(20), default="Active")
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    email = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    password = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    role = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(20),
+        default="Active"
+    )
 
     def __repr__(self):
         return f"<User {self.email}>"
@@ -18,12 +39,32 @@ class User(db.Model, UserMixin):
 
 class Trek(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    trek_name = db.Column(db.String(100), nullable=False)
-    difficulty = db.Column(db.String(50))
-    location = db.Column(db.String(100))
-    duration = db.Column(db.Integer)
-    available_slots = db.Column(db.Integer)
-    status = db.Column(db.String(20), default="Open")
+
+    trek_name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    difficulty = db.Column(
+        db.String(50)
+    )
+
+    location = db.Column(
+        db.String(100)
+    )
+
+    duration = db.Column(
+        db.Integer
+    )
+
+    available_slots = db.Column(
+        db.Integer
+    )
+
+    status = db.Column(
+        db.String(20),
+        default="Open"
+    )
 
     staff_id = db.Column(
         db.Integer,
@@ -35,7 +76,10 @@ class Trek(db.Model):
 
 
 class Booking(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     user_id = db.Column(
         db.Integer,
@@ -62,17 +106,28 @@ class Booking(db.Model):
         server_default=db.func.now()
     )
 
+    def __repr__(self):
+        return f"<Booking {self.id}>"
+
 
 class StaffProfile(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     user_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id')
     )
 
-    phone = db.Column(db.String(20))
-    experience = db.Column(db.String(100))
+    phone = db.Column(
+        db.String(20)
+    )
+
+    experience = db.Column(
+        db.String(100)
+    )
 
     def __repr__(self):
         return f"<StaffProfile {self.user_id}>"
