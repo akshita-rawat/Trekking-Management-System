@@ -33,6 +33,12 @@ class User(db.Model, UserMixin):
         default="Active"
     )
 
+    bookings = db.relationship(
+        'Booking',
+        backref='user',
+        lazy=True
+    )
+
     def __repr__(self):
         return f"<User {self.email}>"
 
@@ -71,6 +77,17 @@ class Trek(db.Model):
         db.ForeignKey('user.id')
     )
 
+    assigned_staff = db.relationship(
+        'User',
+        foreign_keys=[staff_id]
+    )
+
+    bookings = db.relationship(
+        'Booking',
+        backref='trek',
+        lazy=True
+    )
+
     def __repr__(self):
         return f"<Trek {self.trek_name}>"
 
@@ -83,12 +100,14 @@ class Booking(db.Model):
 
     user_id = db.Column(
         db.Integer,
-        db.ForeignKey('user.id')
+        db.ForeignKey('user.id'),
+        nullable=False
     )
 
     trek_id = db.Column(
         db.Integer,
-        db.ForeignKey('trek.id')
+        db.ForeignKey('trek.id'),
+        nullable=False
     )
 
     booking_status = db.Column(
@@ -118,7 +137,8 @@ class StaffProfile(db.Model):
 
     user_id = db.Column(
         db.Integer,
-        db.ForeignKey('user.id')
+        db.ForeignKey('user.id'),
+        unique=True
     )
 
     phone = db.Column(
@@ -127,6 +147,11 @@ class StaffProfile(db.Model):
 
     experience = db.Column(
         db.String(100)
+    )
+
+    user = db.relationship(
+        'User',
+        backref='staff_profile'
     )
 
     def __repr__(self):
