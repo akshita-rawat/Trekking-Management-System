@@ -11,7 +11,17 @@
 
 <h2>Available Treks</h2>
 
-<p>No treks available yet.</p>
+{% for trek in treks %}
+    <h3>{{ trek.trek_name }}</h3>
+
+    <p>Location: {{ trek.location }}</p>
+
+    <p>Difficulty: {{ trek.difficulty }}</p>
+
+    <p>Slots: {{ trek.available_slots }}</p>
+
+    <hr>
+{% endfor %}
 
 <a href="/logout">Logout</a>
 

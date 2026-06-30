@@ -3,7 +3,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from config import Config
-from models import db, User
+from models import db, User, Trek
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -84,10 +84,8 @@ def login():
 
         user = User.query.filter_by(email=email).first()
 
-        if user and check_password_hash(
-            user.password,
-            password
-        ):
+        if user and check_password_hash(user.password, password):
+
             login_user(user)
 
             if user.role == "Admin":
@@ -107,7 +105,63 @@ def login():
 @app.route("/admin")
 @login_required
 def admin_dashboard():
-    return render_template("admin_dashboard.html")
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    treks = Trek.query.all()
+
+    return render_template(
+        "admin_dashboard.html",
+        treks=treks
+    )
+
+
+@app.route("/admin/create_trek", methods=["GET", "POST"])
+@login_required
+def create_trek():
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        trek = Trek(
+            trek_name=request.form["trek_name"],
+            difficulty=request.form["difficulty"],
+            location=request.form["location"],
+            duration=int(request.form["duration"]),
+            available_slots=int(request.form["available_slots"]),
+            status="Open"
+        )
+
+        db.session.add(trek)
+        db.session.commit()
+
+        flash("Trek Created Successfully!")
+
+        return redirect(url_for("admin_dashboard"))
+
+    return render_template("create_trek.html")
+
+@app.route("/admin/delete_trek/<int:trek_id>")
+@login_required
+def delete_trek(trek_id):
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    db.session.delete(trek)
+    db.session.commit()
+
+    flash("Trek Deleted Successfully!")
+
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.route("/staff")
@@ -119,7 +173,13 @@ def staff_dashboard():
 @app.route("/user")
 @login_required
 def user_dashboard():
-    return render_template("user_dashboard.html")
+
+    treks = Trek.query.filter_by(status="Open").all()
+
+    return render_template(
+        "user_dashboard.html",
+        treks=treks
+    )
 
 
 @app.route("/logout")

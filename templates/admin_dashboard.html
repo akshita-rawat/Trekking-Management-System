@@ -1,20 +1,68 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Admin Dashboard</title>
 </head>
+
 <body>
 
 <h1>Admin Dashboard</h1>
 
-<p>Welcome Admin</p>
+<h2>Welcome, {{ current_user.name }}</h2>
 
-<ul>
-    <li>Total Users</li>
-    <li>Total Staff</li>
-    <li>Total Treks</li>
-    <li>Total Bookings</li>
-</ul>
+<a href="/admin/create_trek">
+    Create New Trek
+</a>
+
+<br><br>
+
+<h2>All Treks</h2>
+
+<table border="1" cellpadding="8">
+
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Location</th>
+    <th>Difficulty</th>
+    <th>Duration</th>
+    <th>Slots</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{% for trek in treks %}
+
+<tr>
+
+    <td>{{ trek.id }}</td>
+
+    <td>{{ trek.trek_name }}</td>
+
+    <td>{{ trek.location }}</td>
+
+    <td>{{ trek.difficulty }}</td>
+
+    <td>{{ trek.duration }} Days</td>
+
+    <td>{{ trek.available_slots }}</td>
+
+    <td>{{ trek.status }}</td>
+
+    <td>
+        <a href="/admin/delete_trek/{{ trek.id }}">
+            Delete
+        </a>
+    </td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br><br>
 
 <a href="/logout">Logout</a>
 
