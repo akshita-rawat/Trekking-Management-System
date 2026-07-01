@@ -29,7 +29,7 @@
     <th>Duration</th>
     <th>Slots</th>
     <th>Status</th>
-    <th>Action</th>
+    <th>Actions</th>
 </tr>
 
 {% for trek in treks %}
@@ -51,10 +51,19 @@
     <td>{{ trek.status }}</td>
 
     <td>
-        <a href="/admin/delete_trek/{{ trek.id }}">
-            Delete
-        </a>
-    </td>
+
+    <a href="/admin/edit_trek/{{ trek.id }}">
+        Edit
+    </a>
+
+    |
+
+    <a href="/admin/delete_trek/{{ trek.id }}"
+       onclick="return confirm('Are you sure you want to delete this trek?');">
+        Delete
+    </a>
+
+</td>
 
 </tr>
 

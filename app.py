@@ -163,6 +163,33 @@ def delete_trek(trek_id):
 
     return redirect(url_for("admin_dashboard"))
 
+@app.route("/admin/edit_trek/<int:trek_id>", methods=["GET", "POST"])
+@login_required
+def edit_trek(trek_id):
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if request.method == "POST":
+
+        trek.trek_name = request.form["trek_name"]
+        trek.location = request.form["location"]
+        trek.difficulty = request.form["difficulty"]
+        trek.duration = int(request.form["duration"])
+        trek.available_slots = int(request.form["available_slots"])
+        trek.status = request.form["status"]
+
+        db.session.commit()
+
+        flash("Trek Updated Successfully!")
+
+        return redirect(url_for("admin_dashboard"))
+
+    return render_template("edit_trek.html", trek=trek)
+
 
 @app.route("/staff")
 @login_required
