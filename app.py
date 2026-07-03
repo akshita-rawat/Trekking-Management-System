@@ -57,13 +57,17 @@ def register():
         if existing_user:
             flash("Email already exists")
             return redirect(url_for("register"))
-
+        if role == "Staff":
+            status = "Pending"
+        else:
+            status = "Active"
         new_user = User(
             name=name,
             email=email,
             password=generate_password_hash(password),
-            role=role
-        )
+            role=role,
+            status=status
+            )
 
         db.session.add(new_user)
         db.session.commit()
@@ -78,25 +82,23 @@ def register():
 def login():
 
     if request.method == "POST":
-
         email = request.form["email"]
         password = request.form["password"]
-
         user = User.query.filter_by(email=email).first()
-
         if user and check_password_hash(user.password, password):
-
+            print("Role:", user.role)
+            print("Status:", user.status)
+            if user.role == "Staff" and user.status == "Pending":
+                print("Pending staff detected")
+                flash("Your account is waiting for Admin approval.")
+                return redirect(url_for("login"))
             login_user(user)
-
             if user.role == "Admin":
                 return redirect(url_for("admin_dashboard"))
-
             elif user.role == "Staff":
                 return redirect(url_for("staff_dashboard"))
-
             else:
                 return redirect(url_for("user_dashboard"))
-
         flash("Invalid Credentials")
 
     return render_template("login.html")
@@ -110,12 +112,28 @@ def admin_dashboard():
         flash("Access Denied")
         return redirect(url_for("login"))
 
-    treks = Trek.query.all()
+    search = request.args.get("search")
+
+    if search:
+        treks = Trek.query.filter(
+            Trek.trek_name.ilike(f"%{search}%")
+        ).all()
+    else:
+        treks = Trek.query.all()
+
+
+
+    pending_staff = User.query.filter_by(
+        role="Staff",
+        status="Pending"
+        ).all()
 
     return render_template(
         "admin_dashboard.html",
-        treks=treks
-    )
+        treks=treks,
+        pending_staff=pending_staff
+        )
+   
 
 
 @app.route("/admin/create_trek", methods=["GET", "POST"])
@@ -189,6 +207,26 @@ def edit_trek(trek_id):
         return redirect(url_for("admin_dashboard"))
 
     return render_template("edit_trek.html", trek=trek)
+
+
+
+@app.route("/admin/approve_staff/<int:user_id>")
+@login_required
+def approve_staff(user_id):
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    staff = User.query.get_or_404(user_id)
+
+    staff.status = "Active"
+
+    db.session.commit()
+
+    flash("Staff Approved Successfully!")
+
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.route("/staff")
