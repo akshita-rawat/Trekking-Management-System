@@ -5,6 +5,14 @@
     <title>User Dashboard</title>
 </head>
 
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color:green;"><strong>{{ message }}</strong></p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
 <body>
 
 <h1>User Dashboard</h1>

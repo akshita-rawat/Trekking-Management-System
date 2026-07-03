@@ -87,6 +87,15 @@ def book_trek(trek_id):
 
     trek = Trek.query.get_or_404(trek_id)
 
+    existing_booking = Booking.query.filter_by(
+        user_id=current_user.id,
+        trek_id=trek.id
+    ).first()
+
+    if existing_booking:
+        flash("You have already booked this trek.")
+        return redirect(url_for("user_dashboard"))
+
     if trek.available_slots <= 0:
         flash("No slots available.")
         return redirect(url_for("user_dashboard"))
@@ -270,7 +279,68 @@ def approve_staff(user_id):
 @app.route("/staff")
 @login_required
 def staff_dashboard():
-    return render_template("staff_dashboard.html")
+
+    if current_user.role != "Staff":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    assigned_treks = Trek.query.filter_by(
+        staff_id=current_user.id
+    ).all()
+
+    return render_template(
+        "staff_dashboard.html",
+        assigned_treks=assigned_treks
+    )
+
+@app.route("/staff/bookings")
+@login_required
+def staff_bookings():
+
+    if current_user.role != "Staff":
+        return redirect(url_for("login"))
+
+    bookings = Booking.query.join(Trek).filter(
+        Trek.staff_id == current_user.id
+    ).all()
+
+    return render_template(
+        "staff_bookings.html",
+        bookings=bookings
+    )
+
+@app.route("/staff/approve_booking/<int:booking_id>")
+@login_required
+def approve_booking(booking_id):
+
+    if current_user.role != "Staff":
+        return redirect(url_for("login"))
+
+    booking = Booking.query.get_or_404(booking_id)
+    booking.booking_status = "Approved"
+
+    db.session.commit()
+
+    flash("Booking Approved!")
+
+    return redirect(url_for("staff_bookings"))
+
+
+@app.route("/staff/reject_booking/<int:booking_id>")
+@login_required
+def reject_booking(booking_id):
+
+    if current_user.role != "Staff":
+        return redirect(url_for("login"))
+
+    booking = Booking.query.get_or_404(booking_id)
+    booking.booking_status = "Rejected"
+
+    db.session.commit()
+
+    flash("Booking Rejected!")
+
+    return redirect(url_for("staff_bookings"))
 
 
 @app.route("/user")
