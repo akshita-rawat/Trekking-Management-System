@@ -44,6 +44,7 @@
     <th>Duration</th>
     <th>Slots</th>
     <th>Status</th>
+    <th>Staff</th>
     <th>Actions</th>
 </tr>
 
@@ -52,20 +53,37 @@
 <tr>
 
     <td>{{ trek.id }}</td>
-
     <td>{{ trek.trek_name }}</td>
-
     <td>{{ trek.location }}</td>
-
     <td>{{ trek.difficulty }}</td>
-
     <td>{{ trek.duration }} Days</td>
-
     <td>{{ trek.available_slots }}</td>
-
     <td>{{ trek.status }}</td>
 
     <td>
+        {% if trek.staff %}
+            {{ trek.staff.name }}
+        {% else %}
+            Not Assigned
+        {% endif %}
+    </td>
+
+    <td>
+        <a href="/admin/edit_trek/{{ trek.id }}">Edit</a>
+        |
+        <a href="/admin/delete_trek/{{ trek.id }}"
+           onclick="return confirm('Are you sure you want to delete this trek?');">
+            Delete
+        </a>
+    </td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br><br>
 
 <h2>Pending Staff Approvals</h2>
 
@@ -83,9 +101,7 @@
 <tr>
 
     <td>{{ user.name }}</td>
-
     <td>{{ user.email }}</td>
-
     <td>{{ user.status }}</td>
 
     <td>
@@ -93,27 +109,6 @@
             Approve
         </a>
     </td>
-
-</tr>
-
-{% endfor %}
-
-</table>
-
-<br>        
-
-    <a href="/admin/edit_trek/{{ trek.id }}">
-        Edit
-    </a>
-
-    |
-
-    <a href="/admin/delete_trek/{{ trek.id }}"
-       onclick="return confirm('Are you sure you want to delete this trek?');">
-        Delete
-    </a>
-
-</td>
 
 </tr>
 

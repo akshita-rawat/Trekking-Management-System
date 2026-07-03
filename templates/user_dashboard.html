@@ -1,27 +1,52 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>User Dashboard</title>
 </head>
+
 <body>
 
 <h1>User Dashboard</h1>
 
-<p>Welcome, {{ current_user.name }}</p>
+<h2>Welcome {{ current_user.name }}</h2>
 
 <h2>Available Treks</h2>
 
+<table border="1" cellpadding="8">
+
+<tr>
+    <th>Name</th>
+    <th>Location</th>
+    <th>Difficulty</th>
+    <th>Duration</th>
+    <th>Slots</th>
+    <th>Action</th>
+</tr>
+
 {% for trek in treks %}
-    <h3>{{ trek.trek_name }}</h3>
 
-    <p>Location: {{ trek.location }}</p>
+<tr>
 
-    <p>Difficulty: {{ trek.difficulty }}</p>
+    <td>{{ trek.trek_name }}</td>
+    <td>{{ trek.location }}</td>
+    <td>{{ trek.difficulty }}</td>
+    <td>{{ trek.duration }} Days</td>
+    <td>{{ trek.available_slots }}</td>
 
-    <p>Slots: {{ trek.available_slots }}</p>
+    <td>
+        <a href="/book_trek/{{ trek.id }}">
+            Book Trek
+        </a>
+    </td>
 
-    <hr>
+</tr>
+
 {% endfor %}
+
+</table>
+
+<br><br>
 
 <a href="/logout">Logout</a>
 

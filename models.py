@@ -75,8 +75,10 @@ class Trek(db.Model):
     staff_id = db.Column(
         db.Integer,
         db.ForeignKey('user.id')
+    
     )
-
+    staff = db.relationship("User")
+    
     assigned_staff = db.relationship(
         'User',
         foreign_keys=[staff_id]

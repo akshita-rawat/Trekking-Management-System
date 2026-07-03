@@ -3,8 +3,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from config import Config
-from models import db, User, Trek
-
+from models import db, User, Trek, Booking
 app = Flask(__name__)
 app.config.from_object(Config)
 
@@ -76,6 +75,37 @@ def register():
         return redirect(url_for("login"))
 
     return render_template("register.html")
+
+
+@app.route("/book_trek/<int:trek_id>")
+@login_required
+def book_trek(trek_id):
+
+    if current_user.role != "Trekker":
+        flash("Only Trekkers can book treks.")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if trek.available_slots <= 0:
+        flash("No slots available.")
+        return redirect(url_for("user_dashboard"))
+
+    booking = Booking(
+        user_id=current_user.id,
+        trek_id=trek.id,
+        booking_status="Booked",
+        payment_status="Pending"
+    )
+
+    trek.available_slots -= 1
+
+    db.session.add(booking)
+    db.session.commit()
+
+    flash("Trek Booked Successfully!")
+
+    return redirect(url_for("user_dashboard"))
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -152,7 +182,8 @@ def create_trek():
             location=request.form["location"],
             duration=int(request.form["duration"]),
             available_slots=int(request.form["available_slots"]),
-            status="Open"
+            status="Open",
+            staff_id=request.form["staff_id"] or None
         )
 
         db.session.add(trek)
@@ -162,7 +193,14 @@ def create_trek():
 
         return redirect(url_for("admin_dashboard"))
 
-    return render_template("create_trek.html")
+    staff_members = User.query.filter_by(
+        role="Staff",
+        status="Active"
+        ).all()
+    return render_template(
+        "create_trek.html",
+        staff_members=staff_members
+        )
 
 @app.route("/admin/delete_trek/<int:trek_id>")
 @login_required
