@@ -284,6 +284,18 @@ def user_dashboard():
         treks=treks
     )
 
+@app.route("/my_bookings")
+@login_required
+def my_bookings():
+
+    bookings = Booking.query.filter_by(
+        user_id=current_user.id
+    ).all()
+
+    return render_template(
+        "my_bookings.html",
+        bookings=bookings
+    )
 
 @app.route("/logout")
 @login_required
