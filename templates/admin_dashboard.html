@@ -11,6 +11,27 @@
 
 <h2>Welcome, {{ current_user.name }}</h2>
 
+<h2>Dashboard Statistics</h2>
+
+<table border="1" cellpadding="8">
+
+<tr>
+    <th>Total Treks</th>
+    <th>Total Trekkers</th>
+    <th>Total Staff</th>
+    <th>Total Bookings</th>
+</tr>
+
+<tr>
+    <td>{{ total_treks }}</td>
+    <td>{{ total_users }}</td>
+    <td>{{ total_staff }}</td>
+    <td>{{ total_bookings }}</td>
+</tr>
+
+</table>
+
+<br>
 <a href="/admin/create_trek">
     Create New Trek
 </a>
@@ -115,6 +136,19 @@
 {% endfor %}
 
 </table>
+
+<br><br>
+<br><br>
+
+<a href="/admin/bookings">
+    View All Bookings
+</a>
+
+<br><br>
+
+<a href="/admin/users">
+    View All Users
+</a>
 
 <br><br>
 

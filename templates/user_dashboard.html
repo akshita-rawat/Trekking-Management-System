@@ -21,6 +21,33 @@
 
 <h2>Available Treks</h2>
 
+<form method="GET" action="/user">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search Trek Name">
+
+    <select name="difficulty">
+        <option value="">All Difficulties</option>
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Hard">Hard</option>
+    </select>
+
+    <input
+        type="text"
+        name="location"
+        placeholder="Search Location">
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+
 <table border="1" cellpadding="8">
 
 <tr>

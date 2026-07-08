@@ -125,6 +125,9 @@ def login():
         password = request.form["password"]
         user = User.query.filter_by(email=email).first()
         if user and check_password_hash(user.password, password):
+            if user.status == "Inactive":
+                flash("Your account has been deactivated.")
+                return redirect(url_for("login"))
             print("Role:", user.role)
             print("Status:", user.status)
             if user.role == "Staff" and user.status == "Pending":
@@ -166,13 +169,81 @@ def admin_dashboard():
         role="Staff",
         status="Pending"
         ).all()
+    
+    total_users = User.query.filter_by(role="Trekker").count()
+    total_staff = User.query.filter_by(role="Staff").count()
+    total_treks = Trek.query.count()
+    total_bookings = Booking.query.count()
 
     return render_template(
-        "admin_dashboard.html",
-        treks=treks,
-        pending_staff=pending_staff
-        )
+    "admin_dashboard.html",
+    treks=treks,
+    pending_staff=pending_staff,
+    total_users=total_users,
+    total_staff=total_staff,
+    total_treks=total_treks,
+    total_bookings=total_bookings
+)
+
+@app.route("/admin/bookings")
+@login_required
+def admin_bookings():
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    bookings = Booking.query.all()
+
+    return render_template(
+        "admin_bookings.html",
+        bookings=bookings
+    )
+
+@app.route("/admin/users")
+@login_required
+def admin_users():
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    search = request.args.get("search")
+
+    if search:
+        users = User.query.filter(
+            User.name.ilike(f"%{search}%")
+        ).all()
+    else:
+        users = User.query.all()
+
+    return render_template(
+        "admin_users.html",
+        users=users
+    )
    
+@app.route("/admin/deactivate_user/<int:user_id>")
+@login_required
+def deactivate_user(user_id):
+
+    if current_user.role != "Admin":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    user = User.query.get_or_404(user_id)
+
+    # Prevent deactivating the Admin account
+    if user.role == "Admin":
+        flash("Admin account cannot be deactivated.")
+        return redirect(url_for("admin_users"))
+
+    user.status = "Inactive"
+
+    db.session.commit()
+
+    flash("User deactivated successfully.")
+
+    return redirect(url_for("admin_users"))
 
 
 @app.route("/admin/create_trek", methods=["GET", "POST"])
@@ -293,6 +364,94 @@ def staff_dashboard():
         assigned_treks=assigned_treks
     )
 
+@app.route("/staff/update_status/<int:trek_id>/<status>")
+@login_required
+def update_trek_status(trek_id, status):
+
+    if current_user.role != "Staff":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if trek.staff_id != current_user.id:
+        flash("You are not assigned to this trek.")
+        return redirect(url_for("staff_dashboard"))
+
+    trek.status = status
+    db.session.commit()
+
+    flash("Trek status updated successfully!")
+
+    return redirect(url_for("staff_dashboard"))
+
+@app.route("/staff/increase_slots/<int:trek_id>")
+@login_required
+def increase_slots(trek_id):
+
+    if current_user.role != "Staff":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if trek.staff_id != current_user.id:
+        flash("You are not assigned to this trek.")
+        return redirect(url_for("staff_dashboard"))
+
+    trek.available_slots += 1
+    db.session.commit()
+
+    flash("Slots Increased Successfully!")
+
+    return redirect(url_for("staff_dashboard"))
+
+@app.route("/staff/decrease_slots/<int:trek_id>")
+@login_required
+def decrease_slots(trek_id):
+
+    if current_user.role != "Staff":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if trek.staff_id != current_user.id:
+        flash("You are not assigned to this trek.")
+        return redirect(url_for("staff_dashboard"))
+
+    if trek.available_slots > 0:
+        trek.available_slots -= 1
+        db.session.commit()
+        flash("Slots Decreased Successfully!")
+    else:
+        flash("Slots cannot be less than 0.")
+
+    return redirect(url_for("staff_dashboard"))
+
+@app.route("/staff/update_slots/<int:trek_id>/<int:change>")
+@login_required
+def update_slots(trek_id, change):
+
+    if current_user.role != "Staff":
+        flash("Access Denied")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    if trek.staff_id != current_user.id:
+        flash("You are not assigned to this trek.")
+        return redirect(url_for("staff_dashboard"))
+
+    new_slots = trek.available_slots + change
+
+    if new_slots >= 0:
+        trek.available_slots = new_slots
+        db.session.commit()
+        flash("Available slots updated!")
+
+    return redirect(url_for("staff_dashboard"))
+
 @app.route("/staff/bookings")
 @login_required
 def staff_bookings():
@@ -347,7 +506,22 @@ def reject_booking(booking_id):
 @login_required
 def user_dashboard():
 
-    treks = Trek.query.filter_by(status="Open").all()
+    search = request.args.get("search")
+    difficulty = request.args.get("difficulty")
+    location = request.args.get("location")
+
+    treks = Trek.query.filter_by(status="Open")
+
+    if search:
+        treks = treks.filter(Trek.trek_name.ilike(f"%{search}%"))
+
+    if difficulty:
+        treks = treks.filter(Trek.difficulty == difficulty)
+
+    if location:
+        treks = treks.filter(Trek.location.ilike(f"%{location}%"))
+
+    treks = treks.all()
 
     return render_template(
         "user_dashboard.html",

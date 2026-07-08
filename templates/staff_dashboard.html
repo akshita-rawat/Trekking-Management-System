@@ -22,6 +22,7 @@
     <th>Duration</th>
     <th>Slots</th>
     <th>Status</th>
+    <th>Action</th>
 </tr>
 
 {% for trek in assigned_treks %}
@@ -31,8 +32,18 @@
     <td>{{ trek.location }}</td>
     <td>{{ trek.difficulty }}</td>
     <td>{{ trek.duration }} Days</td>
-    <td>{{ trek.available_slots }}</td>
-    <td>{{ trek.status }}</td>
+    <td>
+        {{ trek.available_slots }}
+            <br><br>
+            <a href="/staff/increase_slots/{{ trek.id }}">+1</a>
+            <a href="/staff/decrease_slots/{{ trek.id }}">-1</a>
+        </td>    
+        <td>{{ trek.status }}</td>
+    <td>
+    <a href="/staff/update_status/{{ trek.id }}/Open">Open</a> |
+    <a href="/staff/update_status/{{ trek.id }}/Closed">Closed</a> |
+    <a href="/staff/update_status/{{ trek.id }}/Completed">Completed</a>
+</td>
 </tr>
 
 {% else %}
