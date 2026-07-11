@@ -1,61 +1,174 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>Create Trek</title>
-</head>
+{% block title %}
+Create Trek
+{% endblock %}
 
-<body>
+{% block content %}
 
-    <h1>Create New Trek</h1>
+<div class="row justify-content-center">
 
-    <form method="POST">
+    <div class="col-lg-7">
 
-        <label>Trek Name</label><br>
-        <input type="text" name="trek_name" required><br><br>
+        <div class="card">
 
-        <label>Difficulty</label><br>
-        <select name="difficulty">
-            <option>Easy</option>
-            <option>Medium</option>
-            <option>Hard</option>
-        </select><br><br>
+            <div class="card-header">
+                <h3 class="mb-0">🥾 Create New Trek</h3>
+            </div>
 
-        <label>Location</label><br>
-        <input type="text" name="location" required><br><br>
+            <div class="card-body">
 
-        <label>Duration (Days)</label><br>
-        <input type="number" name="duration" required><br><br>
+                <form method="POST">
 
-        <label>Available Slots</label><br>
-        <input type="number" name="available_slots" required><br><br>
+                    <div class="mb-3">
 
-        <label>Assign Staff</label><br>
+                        <label class="form-label">Trek Name</label>
 
-<select name="staff_id">
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="trek_name"
+                            required>
 
-    <option value="">None</option>
+                    </div>
 
-    {% for staff in staff_members %}
+                    <div class="mb-3">
 
-        <option value="{{ staff.id }}">
-            {{ staff.name }}
-        </option>
+                        <label class="form-label">Difficulty</label>
 
-    {% endfor %}
+                        <select
+                            class="form-select"
+                            name="difficulty">
 
-</select>
+                            <option>Easy</option>
+                            <option>Medium</option>
+                            <option>Hard</option>
 
-<br><br>
+                        </select>
 
-        <button type="submit">Create Trek</button>
+                    </div>
 
-    </form>
+                    <div class="mb-3">
 
-    <br>
+                        <label class="form-label">Location</label>
 
-    <a href="/admin">Back to Admin Dashboard</a>
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="location"
+                            required>
 
-</body>
+                    </div>
 
-</html>
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">Duration (Days)</label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                name="duration"
+                                required>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">Available Slots</label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                name="available_slots"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">Start Date</label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                name="start_date"
+                                required>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">End Date</label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                name="end_date"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label">Assign Staff</label>
+
+                        <select
+                            class="form-select"
+                            name="staff_id">
+
+                            <option value="">Select Staff</option>
+
+                            {% for staff in staff_members %}
+
+                            <option value="{{ staff.id }}">
+                                {{ staff.name }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="d-grid">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-lg">
+
+                            ➕ Create Trek
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="text-center mt-3">
+
+            <a href="/admin"
+               class="btn btn-outline-primary">
+
+                ← Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

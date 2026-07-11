@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-
+from datetime import datetime
 from config import Config
 from models import db, User, Trek, Booking
 app = Flask(__name__)
@@ -255,16 +255,23 @@ def create_trek():
         return redirect(url_for("login"))
 
     if request.method == "POST":
-
         trek = Trek(
             trek_name=request.form["trek_name"],
             difficulty=request.form["difficulty"],
             location=request.form["location"],
             duration=int(request.form["duration"]),
+            start_date=datetime.strptime(
+                request.form["start_date"],
+                "%Y-%m-%d"
+                ).date(),
+            end_date=datetime.strptime(
+                request.form["end_date"],
+                "%Y-%m-%d"
+                ).date(),
             available_slots=int(request.form["available_slots"]),
             status="Open",
             staff_id=request.form["staff_id"] or None
-        )
+            )
 
         db.session.add(trek)
         db.session.commit()

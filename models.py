@@ -63,9 +63,15 @@ class Trek(db.Model):
         db.Integer
     )
 
+    start_date = db.Column(db.Date)
+    end_date = db.Column(db.Date)
+
     available_slots = db.Column(
         db.Integer
     )
+
+    start_date = db.Column(db.Date)
+    end_date = db.Column(db.Date)
 
     status = db.Column(
         db.String(20),
@@ -89,6 +95,7 @@ class Trek(db.Model):
         backref='trek',
         lazy=True
     )
+    
 
     def __repr__(self):
         return f"<Trek {self.trek_name}>"

@@ -1,68 +1,183 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>All Users</title>
-</head>
+{% block title %}
+All Users
+{% endblock %}
 
-<body>
+{% block content %}
 
-<h1>All Users</h1>
-<form method="GET" action="/admin/users">
+<h2 class="mb-4">👥 All Users</h2>
 
-    <input
-        type="text"
-        name="search"
-        placeholder="Search User Name">
+<div class="card mb-4">
 
-    <button type="submit">
-        Search
-    </button>
+    <div class="card-header">
+        Search Users
+    </div>
 
-</form>
+    <div class="card-body">
 
-<br>
+        <form method="GET" action="/admin/users">
 
-<table border="1" cellpadding="8">
+            <div class="row">
 
-<tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Email</th>
-    <th>Role</th>
-    <th>Status</th>
-    <th>Action</th>
-</tr>
+                <div class="col-md-10">
 
-{% for user in users %}
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="search"
+                        placeholder="Search User Name">
 
-<tr>
+                </div>
 
-    <td>{{ user.id }}</td>
-    <td>{{ user.name }}</td>
-    <td>{{ user.email }}</td>
-    <td>{{ user.role }}</td>
-    <td>{{ user.status }}</td>
+                <div class="col-md-2">
 
-    <td>
-        {% if user.role != "Admin" %}
-            <a href="/admin/deactivate_user/{{ user.id }}">
-                Deactivate
-            </a>
-        {% else %}
-            ---
-        {% endif %}
-    </td>
+                    <button
+                        class="btn btn-primary w-100">
 
-</tr>
+                        🔍 Search
 
-{% endfor %}
+                    </button>
 
-</table>
+                </div>
 
-<br><br>
+            </div>
 
-<a href="/admin">Back to Dashboard</a>
+        </form>
 
-</body>
-</html>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        Registered Users
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <td>{{ user.id }}</td>
+
+                    <td>{{ user.name }}</td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+
+                        {% if user.role == "Admin" %}
+                            <span class="badge bg-dark">Admin</span>
+
+                        {% elif user.role == "Staff" %}
+                            <span class="badge bg-primary">Staff</span>
+
+                        {% else %}
+                            <span class="badge bg-success">Trekker</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if user.status == "Active" %}
+
+                            <span class="badge bg-success">
+                                Active
+                            </span>
+
+                        {% elif user.status == "Pending" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Pending
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                Inactive
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if user.role != "Admin" %}
+
+                            <a href="/admin/deactivate_user/{{ user.id }}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Deactivate this user?')">
+
+                                Deactivate
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="text-muted">Not Allowed</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="6" class="text-center text-muted">
+                        No users found.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="text-center mt-4">
+
+    <a href="/admin"
+       class="btn btn-outline-primary">
+
+        ← Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,71 +1,173 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>Staff Dashboard</title>
-</head>
+{% block title %}
+Staff Dashboard
+{% endblock %}
 
-<body>
+{% block content %}
 
-<h1>Staff Dashboard</h1>
+<h2 class="mb-4">Welcome, {{ current_user.name }} 👋</h2>
 
-<h2>Welcome {{ current_user.name }}</h2>
+<div class="card">
 
-<h2>Assigned Treks</h2>
+    <div class="card-header">
+        <i class="bi bi-map-fill"></i> Assigned Treks
+    </div>
 
-<table border="1" cellpadding="8">
+    <div class="card-body">
 
-<tr>
-    <th>Name</th>
-    <th>Location</th>
-    <th>Difficulty</th>
-    <th>Duration</th>
-    <th>Slots</th>
-    <th>Status</th>
-    <th>Action</th>
-</tr>
+        <div class="table-responsive">
 
-{% for trek in assigned_treks %}
+            <table class="table table-bordered table-hover align-middle">
 
-<tr>
-    <td>{{ trek.trek_name }}</td>
-    <td>{{ trek.location }}</td>
-    <td>{{ trek.difficulty }}</td>
-    <td>{{ trek.duration }} Days</td>
-    <td>
-        {{ trek.available_slots }}
-            <br><br>
-            <a href="/staff/increase_slots/{{ trek.id }}">+1</a>
-            <a href="/staff/decrease_slots/{{ trek.id }}">-1</a>
-        </td>    
-        <td>{{ trek.status }}</td>
-    <td>
-    <a href="/staff/update_status/{{ trek.id }}/Open">Open</a> |
-    <a href="/staff/update_status/{{ trek.id }}/Closed">Closed</a> |
-    <a href="/staff/update_status/{{ trek.id }}/Completed">Completed</a>
-</td>
-</tr>
+                <thead>
 
-{% else %}
+                    <tr>
 
-<tr>
-    <td colspan="6">No treks assigned.</td>
-</tr>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Difficulty</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Duration</th>
+                        <th>Slots</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
 
-{% endfor %}
+                    </tr>
 
-</table>
+                </thead>
 
-<br><br>
+                <tbody>
 
-<a href="/staff/bookings">View Bookings</a>
+                {% for trek in assigned_treks %}
 
-<br><br>
+                <tr>
 
-<br><br>
+                    <td>{{ trek.trek_name }}</td>
 
+                    <td>📍 {{ trek.location }}</td>
 
-<a href="/logout">Logout</a>
+                    <td>
 
-</body>
-</html>
+                        {% if trek.difficulty == "Easy" %}
+                            <span class="badge bg-success">Easy</span>
+
+                        {% elif trek.difficulty == "Medium" %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+
+                        {% else %}
+                            <span class="badge bg-danger">Hard</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ trek.start_date }}</td>
+
+                    <td>{{ trek.end_date }}</td>
+
+                    <td>{{ trek.duration }} Days</td>
+
+                    <td>
+
+                        <strong>{{ trek.available_slots }}</strong>
+
+                        <br><br>
+
+                        <a href="/staff/increase_slots/{{ trek.id }}"
+                           class="btn btn-success btn-sm">
+
+                            +1
+
+                        </a>
+
+                        <a href="/staff/decrease_slots/{{ trek.id }}"
+                           class="btn btn-danger btn-sm">
+
+                            -1
+
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        {% if trek.status == "Open" %}
+                            <span class="badge bg-success">Open</span>
+
+                        {% elif trek.status == "Closed" %}
+                            <span class="badge bg-warning text-dark">Closed</span>
+
+                        {% else %}
+                            <span class="badge bg-secondary">Completed</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="d-grid gap-2">
+
+                            <a href="/staff/update_status/{{ trek.id }}/Open"
+                               class="btn btn-success btn-sm">
+
+                                Open
+
+                            </a>
+
+                            <a href="/staff/update_status/{{ trek.id }}/Closed"
+                               class="btn btn-warning btn-sm">
+
+                                Closed
+
+                            </a>
+
+                            <a href="/staff/update_status/{{ trek.id }}/Completed"
+                               class="btn btn-secondary btn-sm">
+
+                                Completed
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="9" class="text-center">
+                        No treks assigned.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="text-center mt-4">
+
+    <a href="/staff/bookings"
+       class="btn btn-primary">
+
+        📋 View Bookings
+
+    </a>
+
+</div>
+
+{% endblock %}

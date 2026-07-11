@@ -1,45 +1,135 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>My Bookings</title>
-</head>
+{% block title %}
+My Bookings
+{% endblock %}
 
-<body>
+{% block content %}
 
-<h1>My Bookings</h1>
+<h2 class="mb-4">📋 My Bookings</h2>
 
-<table border="1" cellpadding="8">
+<div class="card">
 
-<tr>
-    <th>Trek</th>
-    <th>Status</th>
-    <th>Payment</th>
-    <th>Date</th>
-</tr>
+    <div class="card-header">
+        Booking History
+    </div>
 
-{% for booking in bookings %}
+    <div class="card-body">
 
-<tr>
+        <div class="table-responsive">
 
-    <td>{{ booking.trek.trek_name }}</td>
+            <table class="table table-bordered table-hover align-middle">
 
-    <td>{{ booking.booking_status }}</td>
+                <thead>
 
-    <td>{{ booking.payment_status }}</td>
+                    <tr>
+                        <th>Trek</th>
+                        <th>Booking Status</th>
+                        <th>Payment Status</th>
+                        <th>Booking Date</th>
+                    </tr>
 
-    <td>{{ booking.booking_date }}</td>
+                </thead>
 
-</tr>
+                <tbody>
 
-{% endfor %}
+                {% for booking in bookings %}
 
-</table>
+                <tr>
 
-<br>
+                    <td>
+                        {{ booking.trek.trek_name }}
+                    </td>
 
-<a href="/user">Back</a>
+                    <td>
 
-</body>
+                        {% if booking.booking_status == "Approved" %}
 
-</html>
+                            <span class="badge bg-success">
+                                Approved
+                            </span>
+
+                        {% elif booking.booking_status == "Rejected" %}
+
+                            <span class="badge bg-danger">
+                                Rejected
+                            </span>
+
+                        {% elif booking.booking_status == "Booked" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Booked
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                {{ booking.booking_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if booking.payment_status == "Paid" %}
+
+                            <span class="badge bg-success">
+                                Paid
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                {{ booking.payment_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if booking.booking_date %}
+                            {{ booking.booking_date.strftime('%d %b %Y') }}
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="4" class="text-center text-muted">
+                        No bookings found.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="text-center mt-4">
+
+    <a href="/user"
+       class="btn btn-outline-primary">
+
+        ← Back to Dashboard
+
+    </a>
+
+</div>
+
+{% endblock %}

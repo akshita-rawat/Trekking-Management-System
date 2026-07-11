@@ -1,158 +1,242 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>Admin Dashboard</title>
-</head>
+{% block title %}
+Admin Dashboard
+{% endblock %}
 
-<body>
+{% block content %}
 
-<h1>Admin Dashboard</h1>
+<h2 class="mb-4">Admin Dashboard</h2>
 
-<h2>Welcome, {{ current_user.name }}</h2>
+<div class="row mb-4">
 
-<h2>Dashboard Statistics</h2>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5>Total Treks</h5>
+                <h2>{{ total_treks }}</h2>
+            </div>
+        </div>
+    </div>
 
-<table border="1" cellpadding="8">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5>Total Trekkers</h5>
+                <h2>{{ total_users }}</h2>
+            </div>
+        </div>
+    </div>
 
-<tr>
-    <th>Total Treks</th>
-    <th>Total Trekkers</th>
-    <th>Total Staff</th>
-    <th>Total Bookings</th>
-</tr>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5>Total Staff</h5>
+                <h2>{{ total_staff }}</h2>
+            </div>
+        </div>
+    </div>
 
-<tr>
-    <td>{{ total_treks }}</td>
-    <td>{{ total_users }}</td>
-    <td>{{ total_staff }}</td>
-    <td>{{ total_bookings }}</td>
-</tr>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5>Total Bookings</h5>
+                <h2>{{ total_bookings }}</h2>
+            </div>
+        </div>
+    </div>
 
-</table>
+</div>
 
-<br>
-<a href="/admin/create_trek">
-    Create New Trek
-</a>
+<div class="d-flex justify-content-between align-items-center mb-3">
 
-<br><br>
+    <a href="/admin/create_trek" class="btn btn-primary">
+        + Create Trek
+    </a>
 
-<h2>All Treks</h2>
+    <form method="GET" action="/admin" class="d-flex">
 
-<form method="GET" action="/admin">
+        <input
+            type="text"
+            class="form-control me-2"
+            name="search"
+            placeholder="Search Trek">
 
-    <input
-        type="text"
-        name="search"
-        placeholder="Search Trek Name">
+        <button class="btn btn-primary">
+            Search
+        </button>
 
-    <button type="submit">
-        Search
-    </button>
+    </form>
 
-</form>
+</div>
 
-<br>
+<div class="card mb-4">
 
-<table border="1" cellpadding="8">
+    <div class="card-header">
+        All Treks
+    </div>
 
-<tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Location</th>
-    <th>Difficulty</th>
-    <th>Duration</th>
-    <th>Slots</th>
-    <th>Status</th>
-    <th>Staff</th>
-    <th>Actions</th>
-</tr>
+    <div class="card-body">
 
-{% for trek in treks %}
+        <div class="table-responsive">
 
-<tr>
+            <table class="table table-bordered table-hover align-middle">
 
-    <td>{{ trek.id }}</td>
-    <td>{{ trek.trek_name }}</td>
-    <td>{{ trek.location }}</td>
-    <td>{{ trek.difficulty }}</td>
-    <td>{{ trek.duration }} Days</td>
-    <td>{{ trek.available_slots }}</td>
-    <td>{{ trek.status }}</td>
+                <thead>
 
-    <td>
-        {% if trek.staff %}
-            {{ trek.staff.name }}
-        {% else %}
-            Not Assigned
-        {% endif %}
-    </td>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Duration</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Slots</th>
+                    <th>Status</th>
+                    <th>Staff</th>
+                    <th>Actions</th>
+                </tr>
 
-    <td>
-        <a href="/admin/edit_trek/{{ trek.id }}">Edit</a>
-        |
-        <a href="/admin/delete_trek/{{ trek.id }}"
-           onclick="return confirm('Are you sure you want to delete this trek?');">
-            Delete
-        </a>
-    </td>
+                </thead>
 
-</tr>
+                <tbody>
 
-{% endfor %}
+                {% for trek in treks %}
 
-</table>
+                <tr>
 
-<br><br>
+                    <td>{{ trek.id }}</td>
 
-<h2>Pending Staff Approvals</h2>
+                    <td>{{ trek.trek_name }}</td>
 
-<table border="1" cellpadding="8">
+                    <td>{{ trek.location }}</td>
 
-<tr>
-    <th>Name</th>
-    <th>Email</th>
-    <th>Status</th>
-    <th>Action</th>
-</tr>
+                    <td>{{ trek.difficulty }}</td>
 
-{% for user in pending_staff %}
+                    <td>{{ trek.duration }} Days</td>
 
-<tr>
+                    <td>{{ trek.start_date }}</td>
 
-    <td>{{ user.name }}</td>
-    <td>{{ user.email }}</td>
-    <td>{{ user.status }}</td>
+                    <td>{{ trek.end_date }}</td>
 
-    <td>
-        <a href="/admin/approve_staff/{{ user.id }}">
-            Approve
-        </a>
-    </td>
+                    <td>{{ trek.available_slots }}</td>
 
-</tr>
+                    <td>
 
-{% endfor %}
+                        {% if trek.status == "Open" %}
+                            <span class="badge bg-success">{{ trek.status }}</span>
 
-</table>
+                        {% elif trek.status == "Closed" %}
+                            <span class="badge bg-warning text-dark">{{ trek.status }}</span>
 
-<br><br>
-<br><br>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ trek.status }}</span>
+                        {% endif %}
 
-<a href="/admin/bookings">
-    View All Bookings
-</a>
+                    </td>
 
-<br><br>
+                    <td>
 
-<a href="/admin/users">
-    View All Users
-</a>
+                        {% if trek.staff %}
+                            <span class="badge bg-primary">{{ trek.staff.name }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Not Assigned</span>
+                        {% endif %}
 
-<br><br>
+                    </td>
 
-<a href="/logout">Logout</a>
+                    <td>
 
-</body>
-</html>
+                        <a href="/admin/edit_trek/{{ trek.id }}"
+                           class="btn btn-sm btn-warning">
+                            Edit
+                        </a>
+
+                        <a href="/admin/delete_trek/{{ trek.id }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete this trek?')">
+                            Delete
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        Pending Staff Approvals
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <tr>
+
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Action</th>
+
+            </tr>
+
+            {% for user in pending_staff %}
+
+            <tr>
+
+                <td>{{ user.name }}</td>
+
+                <td>{{ user.email }}</td>
+
+                <td>
+                    <span class="badge bg-warning text-dark">
+                        {{ user.status }}
+                    </span>
+                </td>
+
+                <td>
+
+                    <a href="/admin/approve_staff/{{ user.id }}"
+                       class="btn btn-success btn-sm">
+                        Approve
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="text-center mb-5">
+
+    <a href="/admin/bookings" class="btn btn-primary me-2">
+        View All Bookings
+    </a>
+
+    <a href="/admin/users" class="btn btn-primary">
+        View All Users
+    </a>
+
+</div>
+
+{% endblock %}
